@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ಮರೆಯುವ ಮುನ್ನ .........</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#FFFFF0;padding-bottom:80px;color:#332b18}
+header{position:fixed;top:0;left:0;right:0;z-index:30;background:#FFFEF2;border-bottom:2px solid #e8ddc0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+header h1{font-size:22px;color:#5a3e00}
+.admin-icon{width:36px;height:36px;flex:0 0 36px;border:1px solid #5a3e00;border-radius:50%;background:#FFD700;color:#5a3e00;font-size:19px;cursor:pointer}
+.wrap{max-width:540px;margin:0 auto;padding:78px 12px 20px}
+.fixed-cover{position:sticky;top:78px;z-index:15;background:#FFFFF0;padding-bottom:8px}
+.cover{background:white;border-radius:18px;overflow:hidden;border:1px solid #eee8d5}
+.cover img{width:100%;display:block;height:170px;object-fit:cover}
+.cover p{text-align:center;padding:10px;font-weight:700;color:#5a3e00;font-size:18px;background:#FFFEF2}
+.page-head{background:#5a3e00;color:white;text-align:center;padding:10px;border-radius:14px;margin-top:10px}
+.card{background:#FFFEF8;border:1px solid #eee8d5;border-radius:16px;padding:14px;margin-bottom:12px}
+textarea{width:100%;border:1px solid #e8ddc0;border-radius:12px;padding:11px;outline:none;resize:vertical;min-height:90px;background:#FFFFF0;font-size:15px}
+.btn{border:none;padding:10px 16px;border-radius:20px;cursor:pointer;font-weight:700}
+.post-btn{background:#5a3e00;color:white;width:100%;margin-top:10px}
+.file-btn{background:#f3ead0;color:#5a3e00;display:inline-block;padding:9px 14px;border-radius:20px;cursor:pointer;font-weight:600}
+.post img{width:100%;border-radius:12px;margin-top:10px;object-fit:contain;max-height:520px}
+.post p{margin:8px 0;line-height:1.6;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.actions button{border:none;background:#f3ead0;padding:8px 11px;border-radius:20px;cursor:pointer;font-size:13px}
+.actions button:disabled{opacity:.6;cursor:wait}
+.comments{margin-top:10px;border-top:1px solid #eee;padding-top:8px}
+.comment{background:#FFFFF0;padding:8px 10px;border-radius:10px;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+.comments input{width:70%;padding:8px;border:1px solid #ddd;border-radius:20px;outline:none}
+.comments button{padding:8px 10px;border:none;background:#5a3e00;color:white;border-radius:20px}
+audio{width:100%;margin-top:6px}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#FFFEF2;border-top:2px solid #e8ddc0;padding:10px;display:flex;gap:8px;overflow-x:auto;z-index:20}
+.page-btn{padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font-weight:600;border:1px solid #e8ddc0}
+.overlay{position:fixed;inset:0;background:#FFFFF0;z-index:100;display:none;overflow-y:auto}
+.inner{max-width:540px;margin:0 auto;padding:20px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-grid div{background:white;border:1px solid #eee8d5;border-radius:14px;padding:14px;text-align:center}
+.stat-grid b{font-size:22px;color:#5a3e00;display:block}
+.stat-grid span{font-size:12px;color:#888}
+input[type=text],input[type=email]{width:100%;padding:11px;border:1px solid #e8ddc0;border-radius:10px;margin-top:8px}
+.muted{color:#777;font-size:13px}
+.status{padding:10px;border-radius:10px;background:#f3ead0;margin:10px 0;font-size:13px;overflow-wrap:anywhere}
+.dup-warn{background:#ffe6e6;border:1px solid red;color:#a00000;padding:10px;border-radius:10px;margin-top:10px;display:none;font-weight:600}
+#adminBox{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+#adminBox .box{background:white;border-radius:18px;padding:22px;width:100%;max-width:360px;text-align:center;border:3px solid #FFD700}
+.hidden{display:none!important}
+#status{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>ಮರೆಯುವ ಮುನ್ನ .........</h1>
+  <button onclick="openAdminBox()" id="adminBtn" class="admin-icon" title="Admin Login" aria-label="Admin Login">🔑</button>
+</header>
+
+<div class="wrap">
+  <div class="fixed-cover">
+    <div class="cover">
+      <img src="https://picsum.photos/600/300" alt="ಮರೆಯುವ ಮುನ್ನ ಮುಖಪುಟ">
+      <p>✨ ಮರೆಯುವ ಮುನ್ನ ......... ✨</p>
+    </div>
+    <button id="addPageMain" class="btn post-btn hidden" onclick="addPage()">+ Add Page ➤</button>
+  </div>
+  <div id="status" class="status"></div>
+  <div id="feed" style="margin-top:12px"></div>
+</div>
+
+<div id="adminDash" class="overlay">
+  <div class="inner">
+    <div class="topbar"><h2>🔐 ಮರೆಯುವ ಮುನ್ನ ......... Admin Panel</h2><button class="btn" onclick="closeAdminDash()">✕ Close</button></div>
+    <div class="stat-grid">
+      <div><b id="totalPosts">0</b><span>📝 ಟೋಟಲ್ ಪೋಸ್ಟ್</span></div>
+      <div><b id="totalKB">0 KB</b><span>💾 ಅಂದಾಜು ಡಾಟಾ</span></div>
+      <div><b id="dupCount">0</b><span>🚫 Duplicate Block</span></div>
+      <div><b id="adminEmail" style="font-size:12px;overflow-wrap:anywhere">Admin</b><span>🔐 Signed in</span></div>
+    </div>
+    <div class="status">Firestore ನಲ್ಲಿ ಪೋಸ್ಟ್‌ಗಳು ಉಳಿಯುತ್ತವೆ. ಈ ಪುಟವನ್ನು ತೆರೆದಿರುವ ಎಲ್ಲ ಸಾಧನಗಳಲ್ಲಿ ಬದಲಾವಣೆಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಾಣುತ್ತವೆ.</div>
+    <button class="btn post-btn" onclick="closeAdminDash();openAddPost()">+ Add Post ➤</button>
+    <button class="btn post-btn" onclick="logoutAdmin()" style="background:#ffdddd;color:#a00000">Logout</button>
+  </div>
+</div>
+
+<div id="addPage" class="overlay">
+  <div class="inner">
+    <div class="topbar"><h2>ಮರೆಯುವ ಮುನ್ನ ......... - ಹೊಸ ಪೋಸ್ಟ್</h2><button class="btn" onclick="closeAddPost()">✕ Close</button></div>
+    <div class="card">
+      <textarea id="postText" placeholder="ನಿಮ್ಮ ನೆನಪಿನ ಬರಹವನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ..." oninput="liveDupCheck()"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <label class="file-btn">📸 Add Photo <input type="file" id="photo" accept="image/*" hidden onchange="liveDupCheck()"></label>
+        <label class="file-btn">🎙️ Add Audio <input type="file" id="audio" accept="audio/*" hidden onchange="liveDupCheck()"></label>
+      </div>
+      <p class="muted" style="margin-top:8px">ಸೂಚನೆ: Spark ಉಚಿತ ಯೋಜನೆಯಲ್ಲಿ Storage ಇಲ್ಲದೆ ಫೈಲ್‌ಗಳನ್ನು Firestore ಗೆ ಹಾಕುವುದು ಸೂಕ್ತವಲ್ಲ. ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಫೋಟೋ/ಆಡಿಯೋವನ್ನು ಚಿಕ್ಕದಾಗಿ ಮಿತಿಗೊಳಿಸಲಾಗಿದೆ. ದೊಡ್ಡ ಆಡಿಯೋಗೆ ನಂತರ Storage ಅಥವಾ ಹೊರಗಿನ HTTPS ಲಿಂಕ್ ಬೇಕು.</p>
+      <div id="dupWarn" class="dup-warn">⚠️ ಈ ರೀತಿಯ ಪೋಸ್ಟ್ ಈಗಾಗಲೇ ಇದೆ!</div>
+      <div id="sizeInfo" class="muted" style="margin-top:8px"></div>
+      <p id="msg" style="color:#b00020;font-size:13px;margin-top:8px"></p>
+      <button class="btn post-btn" id="submitPost" onclick="addPost()">Post Submit ಮಾಡು ➤</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminBox">
+  <div class="box">
+    <h2>🔐 ADMIN LOGIN</h2>
+    <p style="font-size:14px;margin-top:8px">Admin Google ಖಾತೆಯಿಂದ Sign in ಮಾಡಿ</p>
+    <button class="btn post-btn" onclick="loginAdmin()">Continue with Google</button>
+    <p id="keyMsg" style="color:#b00020;font-size:13px;margin-top:10px"></p>
+    <button onclick="closeAdminBox()" style="border:0;background:none;margin-top:12px;cursor:pointer;color:#777">Cancel</button>
+  </div>
+</div>
+
+<div class="bottom-bar"><div id="pageList" style="display:flex;gap:8px"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, getDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCreBJZWUZjbjVrrbaf26RlAkFhQA6Rqmg",
+  authDomain: "mareyuva-munna.firebaseapp.com",
+  projectId: "mareyuva-munna",
+  storageBucket: "mareyuva-munna.firebasestorage.app",
+  messagingSenderId: "394093880758",
+  appId: "1:394093880758:web:85caa4d116244f5c30cd17",
+  measurementId: "G-8034Y3L689"
+};
+
+const ADMIN_UIDS = ["REPLACE_WITH_NEW_ADMIN_UID"]; // ಹೊಸ ಪ್ರಾಜೆಕ್ಟ್‌ನಲ್ಲಿ Google login ಮಾಡಿದ ನಂತರ ಸಿಗುವ UID ಇಲ್ಲಿ ಹಾಕಿ
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+
+let currentUser = null;
+let isAdmin = false;
+let currentPage = "ಮುಖ್ಯ ಪೇಜ್";
+let pages = ["ಮುಖ್ಯ ಪೇಜ್"];
+let posts = [];
+let dupBlocked = 0;
+let unsubscribePosts = null;
+let unsubscribePages = null;
+let busy = false;
+
+const $ = id => document.getElementById(id);
+const showStatus = (s, bad=false) => {
+  $("status").textContent=s;
+  $("status").style.background=bad?"#ffe6e6":"#f3ead0";
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normalize = s => String(s||"").toLowerCase().replace(/\s+/g," ").trim();
+const postsCol = () => collection(db,"posts");
+const pageDoc = () => doc(db,"site","pages");
+const isConfiguredAdmin = user => !!user && ADMIN_UIDS.includes(user.uid);
+
+window.openAdminBox = () => {
+  if(isAdmin) openAdminDash();
+  else $("adminBox").style.display="flex";
+};
+window.closeAdminBox = () => {
+  $("adminBox").style.display="none";
+  $("keyMsg").textContent="";
+};
+window.closeAdminDash = () => $("adminDash").style.display="none";
+window.openAddPost = () => {
+  if(!isAdmin) return alert("Admin login ಅಗತ್ಯ.");
+  $("addPage").style.display="block";
+};
+window.closeAddPost = () => $("addPage").style.display="none";
+
+window.loginAdmin = async () => {
+  $("keyMsg").textContent="Google Sign-in ತೆರೆಯಲಾಗುತ್ತಿದೆ…";
+  try {
+    try { await signInWithPopup(auth,provider); }
+    catch(e) {
+      if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code)) {
+        await signInWithRedirect(auth,provider);
+      } else throw e;
+    }
+    closeAdminBox();
+  } catch(e) {
+    $("keyMsg").textContent="Login ದೋಷ: "+e.message;
+  }
+};
+
+window.logoutAdmin = async () => {
+  await signOut(auth);
+  closeAdminDash();
+};
+
+window.addPage = async () => {
+  if(!isAdmin || currentPage!=="ಮುಖ್ಯ ಪೇಜ್") return;
+  const name=prompt("ಹೊಸ ಪೇಜ್ ಹೆಸರು?");
+  if(!name || !name.trim()) return;
+  const clean=name.trim();
+  if(pages.some(p=>normalize(p)===normalize(clean))) return alert("ಈ ಪೇಜ್ ಈಗಾಗಲೇ ಇದೆ!");
+  try {
+    await setDoc(pageDoc(),{names:[...pages,clean]},{merge:true});
+    currentPage=clean;
+    renderPages();
+    subscribePosts();
+  } catch(e) {
+    alert("Page ಸೇರಿಸಲು ಆಗಲಿಲ್ಲ: "+e.message);
+  }
+};
+
+function renderPages(){
+  const box=$("pageList");
+  box.replaceChildren();
+
+  // ಮುಖ್ಯ ಪೇಜ್ ಹೆಸರನ್ನು ಕೆಳಭಾಗದಲ್ಲಿ ಬರಹವಾಗಿ ತೋರಿಸದೆ, ಮನೆ ಚಿಹ್ನೆಯಿಂದ ತೆರೆಯಬಹುದು.
+  if(pages.length>1){
+    const home=document.createElement("button");
+    home.className="page-btn";
+    home.textContent="⌂";
+    home.title="ಮುಖ್ಯ ಪೇಜ್";
+    home.style.background=currentPage==="ಮುಖ್ಯ ಪೇಜ್"?"#5a3e00":"white";
+    home.style.color=currentPage==="ಮುಖ್ಯ ಪೇಜ್"?"white":"#5a3e00";
+    home.onclick=()=>{currentPage="ಮುಖ್ಯ ಪೇಜ್";renderPages();subscribePosts();};
+    box.appendChild(home);
+  }
+
+  pages.filter(pg=>pg!=="ಮುಖ್ಯ ಪೇಜ್").forEach(pg=>{
+    const b=document.createElement("button");
+    b.className="page-btn";
+    b.textContent=pg;
+    b.style.background=currentPage===pg?"#5a3e00":"white";
+    b.style.color=currentPage===pg?"white":"#5a3e00";
+    b.onclick=()=>{currentPage=pg;renderPages();subscribePosts();};
+    box.appendChild(b);
+  });
+
+  $("addPageMain").classList.toggle("hidden",!(isAdmin && currentPage==="ಮುಖ್ಯ ಪೇಜ್"));
+}
+
+function openAdminDash(){
+  $("adminDash").style.display="block";
+  $("adminEmail").textContent=currentUser?.email || currentUser?.uid || "Admin";
+  updateStats();
+}
+
+function updateStats(){
+  $("totalPosts").textContent=posts.length;
+  const bytes=posts.reduce((n,p)=>n+new Blob([JSON.stringify(p)]).size,0);
+  $("totalKB").textContent=bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1048576).toFixed(2)+" MB";
+  $("dupCount").textContent=dupBlocked;
+}
+
+function subscribePages(){
+  if(unsubscribePages) unsubscribePages();
+  unsubscribePages=onSnapshot(pageDoc(),snap=>{
+    const data=snap.data();
+    pages=Array.isArray(data?.names)&&data.names.length?data.names:["ಮುಖ್ಯ ಪೇಜ್"];
+    if(!pages.includes("ಮುಖ್ಯ ಪೇಜ್")) pages.unshift("ಮುಖ್ಯ ಪೇಜ್");
+    if(!pages.includes(currentPage)) currentPage="ಮುಖ್ಯ ಪೇಜ್";
+    renderPages();
+    subscribePosts();
+  },e=>showStatus("Pages ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: "+e.message,true));
+}
+
+function subscribePosts(){
+  if(unsubscribePosts) unsubscribePosts();
+  const q=query(postsCol(),orderBy("createdAt","desc"));
+  unsubscribePosts=onSnapshot(q,async snap=>{
+    const base=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>(p.page||"ಮುಖ್ಯ ಪೇಜ್")===currentPage);
+    posts=await Promise.all(base.map(async p=>{
+      try{
+        const [likesSnap,commentsSnap]=await Promise.all([
+          getDocs(collection(db,"posts",p.id,"likes")),
+          getDocs(query(collection(db,"posts",p.id,"comments"),orderBy("createdAt","asc")))
+        ]);
+        return {...p,likes:likesSnap.size,comments:commentsSnap.docs.map(c=>({id:c.id,...c.data()}))};
+      }catch(e){
+        return {...p,likes:p.likes||0,comments:[]};
+      }
+    }));
+    render();
+    updateStats();
+    showStatus("✅ Firebase ಸಂಪರ್ಕವಾಗಿದೆ • "+posts.length+" ಪೋಸ್ಟ್‌ಗಳು • Page: "+currentPage);
+  },e=>showStatus("Firestore ದೋಷ: "+e.message+" | Rules ಪರಿಶೀಲಿಸಿ.",true));
+}
+
+function render(){
+  const feed=$("feed");
+  feed.replaceChildren();
+
+  if(!posts.length){
+    const p=document.createElement("p");
+    p.style.cssText="text-align:center;color:#888";
+    p.textContent="ಇನ್ನೂ ಪೋಸ್ಟ್ ಇಲ್ಲ. ಮೊದಲ ಬರಹವನ್ನು ಶೀಘ್ರದಲ್ಲೇ ಹಂಚಿಕೊಳ್ಳಿ. ❤️";
+    feed.appendChild(p);
+  }
+
+  posts.forEach(p=>{
+    const div=document.createElement("div");
+    div.className="card post";
+
+    const small=document.createElement("small");
+    small.style.color="#888";
+    const when=p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString("kn-IN") : "ಹೊಸ ಪೋಸ್ಟ್";
+    small.textContent=when+" • ಮರೆಯುವ ಮುನ್ನ ......... - "+(p.page||"ಮುಖ್ಯ ಪೇಜ್");
+
+    const para=document.createElement("p");
+    para.textContent=p.text||"";
+    div.append(small,para);
+
+    if(p.photoData){
+      const img=document.createElement("img");
+      img.src=p.photoData;img.alt="ಪೋಸ್ಟ್ ಫೋಟೋ";div.appendChild(img);
+    }
+    if(p.photoURL){
+      const img=document.createElement("img");
+      img.src=p.photoURL;img.alt="ಪೋಸ್ಟ್ ಫೋಟೋ";div.appendChild(img);
+    }
+    if(p.audioURL){
+      const a=document.createElement("audio");
+      a.controls=true;a.src=p.audioURL;div.appendChild(a);
+    }
+    if(p.audioData){
+      const a=document.createElement("audio");
+      a.controls=true;a.src=p.audioData;div.appendChild(a);
+    }
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    const like=document.createElement("button");
+    like.textContent="❤️ "+(p.likes||0)+" Like";
+    like.onclick=()=>likePost(p.id,like);
+
+    const commentBtn=document.createElement("button");
+    commentBtn.textContent="💬 Comment ("+(p.comments?.length||0)+")";
+    commentBtn.onclick=()=>{
+      const area=div.querySelector(".comment-area");
+      area.classList.toggle("hidden");
+    };
+    actions.append(like,commentBtn);
+
+    if(isAdmin){
+      const del=document.createElement("button");
+      del.textContent="🗑️ Delete Post";
+      del.style.background="#ffdddd";
+      del.onclick=()=>deletePost(p.id);
+
+      const edit=document.createElement("button");
+      edit.textContent="✏️ Edit";
+      edit.onclick=()=>editPost(p.id);
+      actions.append(edit,del);
+    }
+    div.appendChild(actions);
+
+    const commentArea=document.createElement("div");
+    commentArea.className="comments comment-area hidden";
+
+    const list=document.createElement("div");
+    (p.comments||[]).forEach(c=>{
+      const cdiv=document.createElement("div");
+      cdiv.className="comment";
+      cdiv.textContent=c.text||"";
+      list.appendChild(cdiv);
+    });
+
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;gap:6px;margin-top:8px";
+    const inp=document.createElement("input");
+    inp.placeholder="ಕಾಮೆಂಟ್ ಬರೆ…";
+    inp.maxLength=500;
+
+    const send=document.createElement("button");
+    send.textContent="Send";
+    send.onclick=()=>addComment(p.id,inp,send);
+    row.append(inp,send);
+    commentArea.append(list,row);
+    div.appendChild(commentArea);
+    feed.appendChild(div);
+  });
+}
+
+async function likePost(id,button){
+  if(!auth.currentUser) return alert("Like ಮಾಡಲು ಕ್ಷಣಕಾಲ ಕಾಯಿರಿ.");
+  button.disabled=true;
+  try{
+    const uid=auth.currentUser.uid;
+    const ref=doc(db,"posts",id,"likes",uid);
+    const existing=await getDoc(ref);
+    if(existing.exists()){
+      alert("ನಿಮ್ಮ Like ಈಗಾಗಲೇ ದಾಖಲಾಗಿದೆ ❤️");
+      return;
+    }
+    await setDoc(ref,{uid,createdAt:serverTimestamp()});
+    await refreshPostData();
+  }catch(e){
+    alert("Like ಉಳಿಸಲಾಗಲಿಲ್ಲ: "+e.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+async function addComment(id,input,button){
+  const text=input.value.trim();
+  if(!text)return;
+  if(!auth.currentUser)return alert("ಕಾಮೆಂಟ್ ಮಾಡಲು ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.");
+  button.disabled=true;
+  try{
+    await addDoc(collection(db,"posts",id,"comments"),{
+      text,uid:auth.currentUser.uid,createdAt:serverTimestamp()
+    });
+    input.value="";
+    await refreshPostData();
+  }catch(e){
+    alert("ಕಾಮೆಂಟ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ: "+e.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+async function refreshPostData(){
+  const snap=await getDocs(query(postsCol(),orderBy("createdAt","desc")));
+  const base=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>(p.page||"ಮುಖ್ಯ ಪೇಜ್")===currentPage);
+  posts=await Promise.all(base.map(async p=>{
+    const [likesSnap,commentsSnap]=await Promise.all([
+      getDocs(collection(db,"posts",p.id,"likes")),
+      getDocs(query(collection(db,"posts",p.id,"comments"),orderBy("createdAt","asc")))
+    ]);
+    return {...p,likes:likesSnap.size,comments:commentsSnap.docs.map(c=>({id:c.id,...c.data()}))};
+  }));
+  render();
+  updateStats();
+}
+
+window.liveDupCheck=()=>{
+  const text=$("postText").value;
+  const dup=!!normalize(text)&&posts.some(p=>normalize(p.text)===normalize(text));
+  $("dupWarn").style.display=dup?"block":"none";
+  const f=$("photo").files[0],a=$("audio").files[0];
+  $("sizeInfo").textContent="ಆಯ್ದ ಫೈಲ್ ಗಾತ್ರ: "+(((f?.size||0)+(a?.size||0))/1024).toFixed(1)+" KB";
+  return dup;
+};
+
+async function fileToDataURL(file,maxBytes,kind){
+  if(!file)return "";
+  if(kind==="image"){
+    const data=await new Promise((resolve,reject)=>{
+      const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);
+    });
+    const img=await new Promise((resolve,reject)=>{
+      const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data;
+    });
+    const canvas=document.createElement("canvas");
+    const scale=Math.min(1,1000/Math.max(img.width,img.height));
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    const out=canvas.toDataURL("image/jpeg",0.65);
+    if(out.length>maxBytes)throw new Error("ಫೋಟೋ ಇನ್ನೂ ದೊಡ್ಡದಾಗಿದೆ. ಚಿಕ್ಕ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.");
+    return out;
+  }
+  if(file.size>maxBytes/1.37)throw new Error("ಆಡಿಯೋ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ಚಿಕ್ಕ ಆಡಿಯೋ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ನಂತರ Storage ಸಂಪರ್ಕಿಸೋಣ.");
+  return await new Promise((resolve,reject)=>{
+    const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);
+  });
+}
+
+window.addPost=async()=>{
+  if(!isAdmin)return alert("Admin login ಅಗತ್ಯ.");
+  if(busy)return;
+  busy=true;
+  $("submitPost").disabled=true;
+  $("msg").textContent="ಉಳಿಸಲಾಗುತ್ತಿದೆ…";
+  try{
+    const text=$("postText").value.trim();
+    const photoFile=$("photo").files[0];
+    const audioFile=$("audio").files[0];
+    if(!text&&!photoFile&&!audioFile)throw new Error("ಬರಹ, ಫೋಟೋ ಅಥವಾ ಆಡಿಯೋ ಯಾವುದಾದರೂ ಸೇರಿಸಿ.");
+    if(posts.some(p=>normalize(p.text)===normalize(text)&&normalize(text)))throw new Error("ಈ ಬರಹದ ಪೋಸ್ಟ್ ಈಗಾಗಲೇ ಇದೆ.");
+    const photoData=await fileToDataURL(photoFile,450000,"image");
+    const audioData=await fileToDataURL(audioFile,250000,"audio");
+    const payload={
+      text,page:currentPage,photoData,audioData,likes:0,
+      createdAt:serverTimestamp(),createdBy:currentUser.uid
+    };
+    if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("ಪೋಸ್ಟ್ ಗಾತ್ರ ಮಿತಿಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ. ಫೋಟೋ/ಆಡಿಯೋ ಕಡಿಮೆ ಮಾಡಿ.");
+    await addDoc(postsCol(),payload);
+    $("postText").value="";
+    $("photo").value="";
+    $("audio").value="";
+    $("msg").textContent="";
+    $("dupWarn").style.display="none";
+    closeAddPost();
+    alert("✅ ಪೋಸ್ಟ್ Firestore ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ!");
+  }catch(e){
+    $("msg").textContent=e.message;
+  }finally{
+    busy=false;
+    $("submitPost").disabled=false;
+  }
+};
+
+async function deletePost(id){
+  if(!isAdmin||!confirm("ಈ ಪೋಸ್ಟ್ ಅಳಿಸಬೇಕೇ?"))return;
+  try{
+    await deleteDoc(doc(db,"posts",id));
+  }catch(e){
+    alert("ಅಳಿಸಲಾಗಲಿಲ್ಲ: "+e.message);
+  }
+}
+
+async function editPost(id){
+  if(!isAdmin)return;
+  const p=posts.find(x=>x.id===id);
+  if(!p)return;
+  const text=prompt("ಪೋಸ್ಟ್ ಬರಹ ತಿದ್ದುಪಡಿ ಮಾಡಿ:",p.text||"");
+  if(text===null)return;
+  try{
+    const ref=doc(db,"posts",id);
+    await setDoc(ref,{text:text.trim(),updatedAt:serverTimestamp()},{merge:true});
+  }catch(e){
+    alert("ತಿದ್ದುಪಡಿ ಆಗಲಿಲ್ಲ: "+e.message);
+  }
+}
+
+async function boot(){
+  try{
+    await getRedirectResult(auth);
+    onAuthStateChanged(auth,async user=>{
+      currentUser=user;
+      isAdmin=isConfiguredAdmin(user);
+      $("status").style.display=isAdmin?"block":"none";
+      $("addPageMain").classList.toggle("hidden",!(isAdmin && currentPage==="ಮುಖ್ಯ ಪೇಜ್"));
+      if(isAdmin){
+        $("adminEmail").textContent=user.email||user.uid;
+        showStatus("✅ Admin ಆಗಿ Login ಆಗಿದ್ದೀರಿ.");
+      }
+      if(!user){
+        try{await signInAnonymously(auth);}
+        catch(e){if(isAdmin)showStatus("Anonymous Auth ಸಕ್ರಿಯಗೊಳಿಸಿ: "+e.message,true);}
+      }
+      if(!unsubscribePages)subscribePages();
+      if(isAdmin)updateStats();
+      renderPages();
+    });
+  }catch(e){
+    if(isAdmin)showStatus("Firebase ಆರಂಭದ ದೋಷ: "+e.message,true);
+  }
+}
+boot();
+</script>
+</body>
+</html>
